@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FELICES 2 MESES — Regalo</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#ffd6e8;
+      --heart-strong:#ff3b61;
+      --heart-glow: rgba(255,59,97,0.18);
+      --paper:#fff6fb;
+      --rose-dark:#7a1230;
+      --text-light:#fff;
+      --panel-bg-left:#ffeef6;
+      --panel-bg-right:#fff0f5;
+      --transition: 700ms cubic-bezier(.2,.9,.3,1);
+      --font-heading: "Dancing Script", cursive;
+    }
+
+    html,body{
+      height:100%;margin:0;
+      font-family:Inter,system-ui,Arial;
+      background:var(--bg);
+      overflow:hidden;
+    }
+
+    .stage{
+      position:fixed;inset:0;
+      display:flex;align-items:center;justify-content:center;
+      z-index:10;transition:opacity .45s ease;
+    }
+
+    /* CORAZÓN PRINCIPAL DE APERTURA */
+    .intro-heart{
+      width:min(44vmin,480px);
+      aspect-ratio:1/1;
+      cursor:pointer;
+      position:relative;
+      animation:nudge 2s ease-in-out infinite;
+      filter:drop-shadow(0 20px 40px rgba(0,0,0,0.12));
+    }
+    @keyframes nudge {
+      0%,100%{transform:scale(1)}
+      50%{transform:scale(1.05)}
+    }
+
+    .heart-shape{
+      position:relative;
+      width:100%;height:100%;
+      background:radial-gradient(circle at 30% 25%, #ff7a92 0%, var(--heart-strong) 40%, #e81f45 75%);
+      clip-path:path('M24 4c6-8 24-8 30 4 6 12-3 26-15 34-12-8-21-22-15-34z'); /* fallback */
+      border-radius:0;
+      transform:rotate(-45deg) scale(1.2);
+      box-shadow:0 20px 60px var(--heart-glow),inset 0 -6px 20px rgba(0,0,0,0.08);
+      display:flex;align-items:center;justify-content:center;
+    }
+
+    .heart-text{
+      position:absolute;
+      transform:rotate(45deg);
+      color:white;
+      font-family:var(--font-heading);
+      font-size:clamp(18px,3.2vw,32px);
+      font-weight:700;
+      text-align:center;
+    }
+
+    /* GIFT LAYOUT */
+    .gift{
+      position:fixed;inset:0;
+      display:flex;flex-direction:row;
+      opacity:0;pointer-events:none;
+      transition:opacity .5s ease,transform .6s cubic-bezier(.2,.9,.3,1);
+      transform:scale(1.02);
+    }
+    .gift.open{opacity:1;pointer-events:auto;transform:none;z-index:20}
+
+    .panel{
+      flex:1;display:flex;flex-direction:column;
+      align-items:center;justify-content:center;
+      padding:2vw;position:relative;
+    }
+    .panel.left{background:var(--panel-bg-left);color:var(--rose-dark)}
+    .panel.center{background:var(--paper);color:var(--rose-dark);position:relative;overflow:hidden;}
+    .panel.right{background:var(--panel-bg-right);color:var(--rose-dark)}
+
+    /* CENTRO - fondo circular y corazón */
+    .panel.center::before{
+      content:"";
+      position:absolute;
+      width:90vmin;height:90vmin;
+      border-radius:50%;
+      background:radial-gradient(circle at 50% 50%, #ffd6e8 0%, transparent 70%);
+      z-index:0;
+    }
+
+    .center-heart{
+      width:min(42vmin,460px);height:min(42vmin,460px);
+      background: radial-gradient(circle at 30% 25%, #ff6a7e 0%, var(--heart-strong) 42%, #d7193f 70%);
+      clip-path:polygon(50% 0%,61% 13%,75% 13%,87% 25%,87% 43%,75% 62%,50% 100%,25% 62%,13% 43%,13% 25%,25% 13%,39% 13%);
+      display:flex;align-items:center;justify-content:center;
+      animation:heartbeat 1200ms infinite ease-in-out;
+      position:relative;z-index:1;
+      box-shadow:0 30px 80px rgba(231,31,69,0.18),inset 0 -8px 30px rgba(0,0,0,0.08);
+    }
+
+    @keyframes heartbeat {
+      0%,100%{transform:scale(1)}
+      25%{transform:scale(1.04)}
+      40%{transform:scale(0.96)}
+      60%{transform:scale(1.02)}
+    }
+
+    .center-heart .lyric{
+      color:var(--text-light);
+      font-family:var(--font-heading);
+      font-size:clamp(12px,1.9vw,20px);
+      text-align:center;
+      line-height:1.2;
+      padding:10px;
+    }
+
+    /* Ajustar texto alrededor del corazón */
+    .side-lyric{
+      position:absolute;
+      max-width:210px;
+      font-size:clamp(12px,1.6vw,16px);
+      color:var(--rose-dark);
+      line-height:1.1;
+      z-index:2;
+      text-align:center;
+    }
+    .side-lyric.left{left:5%;top:18%}
+    .side-lyric.left-2{left:5%;bottom:18%}
+    .side-lyric.right{right:5%;top:18%}
+    .side-lyric.right-2{right:5%;bottom:18%}
+
+    .center-bottom{
+      position:absolute;bottom:6%;left:50%;transform:translateX(-50%);
+      display:flex;width:80%;justify-content:space-between;
+      color:var(--rose-dark);
+      font-weight:800;font-size:clamp(18px,2.8vw,36px);
+      z-index:2;
+    }
+
+    .stage.hidden{opacity:0;pointer-events:none}
+
+    .close-btn{
+      position:fixed;top:18px;right:18px;
+      background:transparent;border:2px solid rgba(122,18,48,0.08);
+      color:var(--rose-dark);
+      padding:8px 12px;border-radius:12px;
+      cursor:pointer;font-weight:700;font-family:var(--font-heading);
+      z-index:30;
+    }
+
+    @media(max-width:820px){
+      .gift{flex-direction:column}
+      .panel{height:33vh;padding:12px}
+      .side-lyric{display:none}
+    }
+  </style>
+</head>
+<body>
+  <!-- PANTALLA INICIAL -->
+  <div class="stage" id="stage">
+    <div class="intro-heart" id="introHeart">
+      <div class="heart-shape">
+        <div class="heart-text">FELICES<br>2 MESES</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REGALO -->
+  <div class="gift" id="gift">
+    <button class="close-btn" id="closeBtn">X</button>
+
+    <!-- IZQUIERDA -->
+    <section class="panel left">
+      <h1 style="font-family:var(--font-heading);font-size:clamp(30px,5.8vw,64px)">2 MESES CONTIGO</h1>
+      <p style="max-width:70%;text-align:center;font-size:clamp(16px,2.2vw,22px)">
+        2 meses se dicen rápido, pero pensar detenidamente en todos los momentos que hemos pasado juntos durante este tiempo... puedo tirarme horas.
+      </p>
+      <p style="max-width:70%;text-align:center;font-size:clamp(16px,2.2vw,22px)">
+        Saber que hoy día <strong>9/11/2025</strong> celebro el aniversario con el amor de mi vida me hace muy feliz. Cada día que paso contigo es mágico, es una ilusión, es un sueño, es una motivación hacia el futuro, imaginándonos a los dos juntos, felices en persona.
+      </p>
+      <p style="max-width:70%;text-align:center;font-size:clamp(16px,2.2vw,22px)">
+        Estoy aprendiendo y queriendo ser la mejor versión de mí. Muchas veces la cago, o te hago enfadar, o te afectan cosas, pero nunca las hago con la intención de hacerte daño. Deseo lo mejor para ti; por eso estoy mejorando y aprendiendo para poder salir adelante y que en un futuro, poder ser tu prometido y el esposo de tu vida. Te amo.
+      </p>
+    </section>
+
+    <!-- CENTRO -->
+    <section class="panel center">
+      <div class="center-heart">
+        <div class="lyric">
+          Eres como el mundo entero para mí<br>
+          넌 내게 이 세계의 전부 같아<br>
+          Abrázame fuerte, hasta que duela<br>
+          더 세게 아프게 날 꽉 껴안아<br><br>
+          Best Of Me — BTS
+        </div>
+      </div>
+
+      <div class="side-lyric left">"Yo te quiero con limón y sal<br>No hace falta cambiarte nada"</div>
+      <div class="side-lyric left-2">"Mirando las estrellas me acordé de ti"</div>
+      <div class="side-lyric right">Nadie como tú para hacerme reír<br>Nadie como tú sabe tanto de mí</div>
+      <div class="side-lyric right-2">Tienes ese don de dar tranquilidad<br>De saber escuchar, de envolverme en paz</div>
+
+      <div class="center-bottom"><div>TE AMO</div><div>MI AMOR</div></div>
+    </section>
+
+    <!-- DERECHA -->
+    <section class="panel right">
+      <h2 style="font-family:var(--font-heading);font-size:clamp(20px,3.2vw,30px)">ERES ARTE</h2>
+      <div style="text-align:center;font-family:var(--font-heading);font-size:clamp(14px,2vw,20px)">
+        ERES MI PRINCESA<br>ERES LA MEJOR<br>ERES MÍA<br>ERES MUY GUAPA<br>ERES MI FELICIDAD<br>ERES INCREÍBLE<br>ERES BRILLO<br>ERES MARAVILLOSA<br>ERES PRECIOSA<br>ERES EL AMOR DE MI VIDA
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const stage=document.getElementById('stage');
+    const introHeart=document.getElementById('introHeart');
+    const gift=document.getElementById('gift');
+    const closeBtn=document.getElementById('closeBtn');
+    let opened=false;
+
+    introHeart.addEventListener('click',()=>{
+      if(opened) return;
+      opened=true;
+      stage.classList.add('hidden');
+      setTimeout(()=>gift.classList.add('open'),400);
+    });
+
+    closeBtn.addEventListener('click',()=>{
+      opened=false;
+      gift.classList.remove('open');
+      setTimeout(()=>stage.classList.remove('hidden'),300);
+    });
+  </script>
+</body>
+</html>
+
